@@ -1,5 +1,5 @@
 /**
- * @local/model-hover-card — browser half.
+ * dsh-model-hover-card — browser half.
  *
  * Enhances the composer model selector with a hover card whose two rows are
  * generated from the model's OWN capability data (model.reasoning.efforts),
@@ -9,7 +9,7 @@
  * Extension point: conversation.input.model.label (inline, session-scoped).
  */
 window.__ModuleLoader__.load({
-  id: '@local/model-hover-card',
+  id: 'dsh-model-hover-card',
 
   factory(require) {
     const React = require('react')
