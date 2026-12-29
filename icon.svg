@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <defs>
+    <linearGradient id="mhcCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <!-- rounded hover card -->
+  <rect x="7" y="6" width="22" height="18" rx="4" fill="url(#mhcCard)"/>
+  <!-- two capability rows -->
+  <rect x="11" y="11" width="9" height="2" rx="1" fill="#ffffff" opacity="0.95"/>
+  <rect x="11" y="16" width="13" height="2" rx="1" fill="#ffffff" opacity="0.72"/>
+  <!-- pointer notch -->
+  <path d="M17 24 L20 24 L18.5 28 Z" fill="#2563eb"/>
+</svg>

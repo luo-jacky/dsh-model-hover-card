@@ -1,0 +1,55 @@
+{
+  "name": "dsh-model-hover-card",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Shows each model's actual reasoning-effort and context-window tiers in the model selector hover card, with click-to-switch tiers.",
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "model-selector",
+    "reasoning-effort",
+    "context-window",
+    "hover-card"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": ">=0.3.0-rc.3 <0.4.0-0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luo-jacky/dsh-model-hover-card.git"
+  },
+  "bugs": {
+    "url": "https://github.com/luo-jacky/dsh-model-hover-card/issues"
+  },
+  "homepage": "https://github.com/luo-jacky/dsh-model-hover-card#readme",
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-model-selection",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-api-remotes"
+      ]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Model hover capability card",
+    "description": "Shows each model's actual reasoning-effort and context-window tiers in the selector hover card, with click-to-switch tiers.",
+    "detail": "docs/DETAIL.md"
+  }
+}
