@@ -47,6 +47,22 @@ github:luo-jacky/dsh-model-hover-card
 
 DSH 插件详情页里展示的同份说明见 [docs/DETAIL.md](docs/DETAIL.md)。
 
+## Troubleshooting · 排障
+
+**改了包名之后：宿主侧正常，卡片却再也不出现。**
+
+`client.js` 里 `window.__ModuleLoader__.load({ id })` 的 `id` **必须等于包名**（本仓就是 `dsh-model-hover-card`；内部 `const NS` 只是 CSS 命名空间，不要求同名）。不一致时宿主侧毫无异常，但渲染进程里合并后的客户端 bundle 会中断整批模块加载：
+
+```
+Uncaught Error: client-modules: duplicate factory registration for "<旧包名>"
+Error: client-modules: could not load "dsh-model-hover-card"
+web boot: warning: N entries did not activate
+```
+
+Client HMR 会把它盖住（旧渲染进程仍挂着旧 id），必须**重启宿主 + 刷新页面**才暴露——启动时加载失败的客户端条目不会被 HMR 重试。自查：`grep -rn "<旧包名>" .` 应为空；重启后日志不应出现 `did not activate`。
+
+发包前另用 `npm pack --dry-run` 核对清单：`files` 里指向不存在的目录不会报错，只会静默少发文件（本仓 `files` 含 `docs` 与 `locale/*.json`，两处都要真的存在）。
+
 ## License · 许可
 
 [MIT](LICENSE)
