@@ -7,6 +7,10 @@ Show every model's **real** reasoning-effort tiers and context-window capacity i
 
 在 DeepSeek Harness（DSH）模型选择器的悬停卡片里，为列表中的**每个模型**显示它真实支持的「思考强度」与「上下文窗口」，点击即可切换。
 
+![模型能力悬停卡](docs/screenshots/hover-card.png)
+
+真实使用截图：卡片里的「上下文窗口」档位直接来自该模型的容量数据，点档位即写入适配器配置并立即生效。为避免暴露内部部署命名，**模型名已替换为 `demo-model`**，其余界面内容均为实际渲染结果。
+
 ## Features · 功能
 
 - **思考强度（reasoning effort）**：档位直接读该模型目录里的 `model.reasoning.efforts`，按模型实际支持的参数动态生成，不硬编码模型→档位映射；点击档位走原生 `selectModel`，在**当前会话**立即生效，和原生模型菜单里的思考强度保持同步。未声明思考能力的模型显示「不支持」。
