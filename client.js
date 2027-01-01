@@ -70,14 +70,23 @@ window.__ModuleLoader__.load({
 
     // Last-resort display fallback by model name, used only when neither the
     // catalog nor the settings config declares a context window.
+    // More specific patterns first: grok-4.3 is 1M in the table; unlisted
+    // Grok ids (4.5/4.6/4.7 mainline) default to the current 500k window.
     const CONTEXT_FALLBACK = [
+      { match: /grok/i, max: 500000 },
       { match: /hy4/i, max: 1048576 },
       { match: /qwen/i, max: 1000000 },
       { match: /claude/i, max: 200000 },
       { match: /gemini/i, max: 1000000 },
+      { match: /\bgpt[- ]?\d/i, max: 400000 },
       { match: /deepseek/i, max: 1000000 },
       { match: /glm/i, max: 1000000 },
       { match: /doubao|kimi/i, max: 256000 },
+      { match: /llama-4-scout|llama 4 scout/i, max: 327680 },
+      { match: /llama-4-maverick|llama 4 maverick/i, max: 1048576 },
+      { match: /llama|meta-llama/i, max: 131072 },
+      { match: /mistral-5|mistral large 4|mistral-large-4/i, max: 1048576 },
+      { match: /mistral|magistral|codestral|ministral|devstral|voxtral|pixtral/i, max: 262144 },
     ]
 
     function tiersFromMax(max) {
@@ -97,14 +106,16 @@ window.__ModuleLoader__.load({
       return `${Math.round(n / 1000)}K`
     }
 
-    // Static capability table. Sources, verified 2026-12-02:
-    //  - ZCode client: %LOCALAPPDATA%\zcode-agent-kit\SUPPORT_MATRIX.json +
-    //    EFFORT_MAPPING.json (glm-5.3 / glm-5.3-flash: 1M ctx, low|high|max,
-    //    no `off`, no `medium`).
-    //  - WorkBuddy bridge catalog (heartbeat bundle): ctx + supportedEfforts.
-    //  - trae2api model-config.json: 91 models, `reasoning` capability flags.
-    //  - Trae has no local static catalog (fetched per account), so Trae models
-    //    take their context/efforts from the DSH provider config instead.
+    // Static capability table. Sources:
+    //  - ZCode / WorkBuddy / Trae client catalogs (verified 2026-12-02) — these
+    //    are the windows those providers actually serve, which may be smaller
+    //    than the upstream official API (e.g. Trae GPT-5 = 272k, not 400k).
+    //  - xAI Grok official docs + pi-ai xai.json (verified 2026-12-29):
+    //      grok-4.5/4.6/4.7 = 500k, grok-4.3 / grok-4.20 = 1M.
+    //  - Direct OpenAI / Anthropic / Google ids that Trae does not wrap use
+    //    pi-ai catalog windows (do not overwrite Trae's dotted ids).
+    //  - Mistral official docs 2026-12-29 (known-limitations + Large 4 / 5 cards).
+    //  - Meta Llama 3.x = 128k; Llama 4 hosted OpenRouter/HF windows (not 10M).
     // ctx = contextWindow tokens; eff = reasoningEffort ids; w = supported windows.
     // ===== Authoritative capability table (verified 2026-12-02) =====
     // Extracted directly from the three clients' own model configuration:
@@ -175,6 +186,20 @@ window.__ModuleLoader__.load({
       'claude-sonnet-4.6-1m': {  ctx:1000000  },
       'claude-sonnet-5': {  ctx:200000  },
       'claude-sonnet-5-1m': {  ctx:1000000  },
+      // Anthropic API ids use hyphens in the version (claude-opus-4-6),
+      // distinct from Trae's dotted ids above (claude-opus-4.6 = 176k served).
+      'claude-fable-5': {  ctx:1000000  },
+      'claude-fable-5-1': {  ctx:1000000  },
+      'claude-fable-5-2': {  ctx:1000000  },
+      'claude-haiku-4-5': {  ctx:200000  },
+      'claude-haiku-5-5': {  ctx:1000000  },
+      'claude-opus-4-5': {  ctx:200000  },
+      'claude-opus-4-6': {  ctx:1000000  },
+      'claude-opus-4-7': {  ctx:1000000  },
+      'claude-opus-4-8': {  ctx:1000000  },
+      'claude-opus-5-5': {  ctx:1000000  },
+      'claude-sonnet-4-6': {  ctx:1000000  },
+      'claude-sonnet-5-5': {  ctx:1000000  },
       'codegeex-4': {  ctx:131072  },
       'codewise-default-model-v2': {  ctx:96000  },
       'completion-gf': {  ctx:200000  },
@@ -220,6 +245,17 @@ window.__ModuleLoader__.load({
       'gemini-3.1-flash-lite': {  ctx:200000, eff:['medium']  },
       'gemini-3.1-pro': {  ctx:400000  },
       'gemini-3.5-flash': {  ctx:1000000, eff:['medium']  },
+      'gemini-2.5-flash-lite': {  ctx:1048576  },
+      'gemini-3.5-flash-lite': {  ctx:1048576  },
+      'gemini-3.6-flash': {  ctx:1048576  },
+      'gemini-3.7-flash': {  ctx:1048576  },
+      'gemini-3.8-flash': {  ctx:1048576  },
+      'gemini-4-argon': {  ctx:1048576  },
+      'gemini-4-carbon': {  ctx:1048576  },
+      'gemini-4-hydrogen': {  ctx:1048576  },
+      'gemini-4-neon': {  ctx:1048576  },
+      'gemini-flash-latest': {  ctx:1048576  },
+      'gemini-pro-latest': {  ctx:1048576  },
       'glm-4-flash-250414': {  ctx:131072  },
       'glm-4-flashx-250414': {  ctx:131072  },
       'glm-4.6': {  ctx:168000  },
@@ -265,6 +301,141 @@ window.__ModuleLoader__.load({
       'gpt-5.6-sol': {  ctx:1000000  },
       'gpt-5.6-terra': {  ctx:1000000  },
       'gpt-6-astra': {  ctx:1000000, eff:['low','medium','high','xhigh','max']  },
+      'gpt-4.1': {  ctx:1047576  },
+      'gpt-4.1-mini': {  ctx:1047576  },
+      'gpt-4o': {  ctx:128000  },
+      'gpt-4o-mini': {  ctx:128000  },
+      'gpt-5-pro': {  ctx:400000  },
+      'gpt-5.2-pro': {  ctx:400000  },
+      'gpt-5.4-mini': {  ctx:400000  },
+      'gpt-5.4-nano': {  ctx:400000  },
+      'gpt-5.4-pro': {  ctx:1050000  },
+      'gpt-5.5-pro': {  ctx:1050000  },
+      'gpt-5.6-cyber': {  ctx:400000  },
+      'gpt-6-astra-healthcare': {  ctx:1050000  },
+      'gpt-6-cyber': {  ctx:1050000  },
+      'gpt-6-luna': {  ctx:272000  },
+      'gpt-6-sol': {  ctx:272000  },
+      'gpt-6.1-sol': {  ctx:272000  },
+      'gpt-6.1-terra': {  ctx:272000  },
+      'gpt-6.2-astra': {  ctx:272000  },
+      'gpt-6.2-sol': {  ctx:272000  },
+      'o3': {  ctx:200000  },
+      'o3-pro': {  ctx:200000  },
+      // xAI Grok — official API windows, verified 2026-12-29 from
+      // https://docs.x.ai/developers/models (Grok 4.6 page: 500,000 tokens;
+      // reasoning efforts low|medium|high|xhigh, default high).
+      'grok-4.3': {  ctx:1000000, eff:['off','low','medium','high','xhigh']  },
+      'grok-4.3-latest': {  ctx:1000000, eff:['off','low','medium','high','xhigh']  },
+      'grok-4.5': {  ctx:500000, eff:['low','medium','high','xhigh']  },
+      'grok-4.5-latest': {  ctx:500000, eff:['low','medium','high','xhigh']  },
+      'grok-4.6': {  ctx:500000, eff:['low','medium','high','xhigh']  },
+      'grok-4.6-latest': {  ctx:500000, eff:['low','medium','high','xhigh']  },
+      'grok-4.7': {  ctx:500000, eff:['low','medium','high','xhigh']  },
+      'grok-4.7-latest': {  ctx:500000, eff:['low','medium','high','xhigh']  },
+      'grok-4.20': {  ctx:1000000  },
+      'grok-4.20-0309-reasoning': {  ctx:1000000  },
+      'grok-4.20-0309-non-reasoning': {  ctx:1000000  },
+      'grok-4.20-multi-agent-0309': {  ctx:1000000  },
+      'grok-4.20-reasoning': {  ctx:1000000  },
+      'grok-4.20-reasoning-latest': {  ctx:1000000  },
+      'grok-build-latest': {  ctx:500000, eff:['low','medium','high','xhigh']  },
+      // Meta Llama — 3.x official 128k; Llama 4 hosted windows (OpenRouter/HF).
+      // Scout architecture is 10M but typical APIs cap at 320k; Maverick official 1M.
+      'llama-3.1-8b': {  ctx:131072  },
+      'llama-3.1-8b-instruct': {  ctx:131072  },
+      'llama-3.1-70b': {  ctx:131072  },
+      'llama-3.1-70b-instruct': {  ctx:131072  },
+      'llama-3.1-405b': {  ctx:131072  },
+      'llama-3.1-405b-instruct': {  ctx:131072  },
+      'llama-3.2-1b': {  ctx:131072  },
+      'llama-3.2-1b-instruct': {  ctx:131072  },
+      'llama-3.2-3b': {  ctx:131072  },
+      'llama-3.2-3b-instruct': {  ctx:131072  },
+      'llama-3.2-11b': {  ctx:131072  },
+      'llama-3.2-11b-vision': {  ctx:131072  },
+      'llama-3.2-11b-vision-instruct': {  ctx:131072  },
+      'llama-3.2-90b': {  ctx:131072  },
+      'llama-3.2-90b-vision': {  ctx:131072  },
+      'llama-3.2-90b-vision-instruct': {  ctx:131072  },
+      'llama-3.3-70b': {  ctx:131072  },
+      'llama-3.3-70b-instruct': {  ctx:131072  },
+      'llama-4-maverick': {  ctx:1048576  },
+      'llama-4-maverick-17b-128e-instruct': {  ctx:524288  },
+      'llama-4-scout': {  ctx:327680  },
+      'llama-4-scout-17b-16e-instruct': {  ctx:327680  },
+      // Mistral — official platform windows, verified 2026-12-29 from
+      // https://docs.mistral.ai/resources/known-limitations and model cards.
+      'codestral': {  ctx:128000  },
+      'codestral-2508': {  ctx:128000  },
+      'codestral-latest': {  ctx:128000  },
+      'devstral-2': {  ctx:256000  },
+      'devstral-2512': {  ctx:256000  },
+      'devstral-latest': {  ctx:256000  },
+      'devstral-medium-latest': {  ctx:256000  },
+      'devstral-small-latest': {  ctx:256000  },
+      'magistral-medium': {  ctx:128000  },
+      'magistral-medium-2509': {  ctx:128000  },
+      'magistral-medium-latest': {  ctx:128000  },
+      'magistral-small': {  ctx:128000  },
+      'magistral-small-2509': {  ctx:128000  },
+      'magistral-small-latest': {  ctx:128000  },
+      'ministral-3': {  ctx:256000  },
+      'ministral-3b': {  ctx:256000  },
+      'ministral-3b-2512': {  ctx:256000  },
+      'ministral-3b-latest': {  ctx:256000  },
+      'ministral-8b': {  ctx:256000  },
+      'ministral-8b-2512': {  ctx:256000  },
+      'ministral-8b-latest': {  ctx:256000  },
+      'ministral-14b': {  ctx:256000  },
+      'ministral-14b-2512': {  ctx:256000  },
+      'ministral-14b-latest': {  ctx:256000  },
+      'mistral-5-flash': {  ctx:1048576  },
+      'mistral-5-nano': {  ctx:1048576  },
+      'mistral-5-0-flash': {  ctx:1048576  },
+      'mistral-5-0-nano': {  ctx:1048576  },
+      'mistral-7b': {  ctx:32768  },
+      'mistral-large-2411': {  ctx:128000  },
+      'mistral-large-2512': {  ctx:256000  },
+      'mistral-large-3': {  ctx:256000  },
+      'mistral-large-4': {  ctx:1048576  },
+      'mistral-large-4-0': {  ctx:1048576  },
+      'mistral-large-latest': {  ctx:1048576  },
+      'mistral-medium-2505': {  ctx:128000  },
+      'mistral-medium-2508': {  ctx:128000  },
+      'mistral-medium-2604': {  ctx:256000  },
+      'mistral-medium-3': {  ctx:128000  },
+      'mistral-medium-3.1': {  ctx:128000  },
+      'mistral-medium-3.5': {  ctx:256000  },
+      'mistral-medium-3-5': {  ctx:256000  },
+      'mistral-medium-latest': {  ctx:256000  },
+      'mistral-moderation-26-03': {  ctx:128000  },
+      'mistral-nemo': {  ctx:128000  },
+      'mistral-small-2409': {  ctx:32768  },
+      'mistral-small-2501': {  ctx:32000  },
+      'mistral-small-2506': {  ctx:128000  },
+      'mistral-small-2603': {  ctx:256000  },
+      'mistral-small-3.1-24b-instruct': {  ctx:128000  },
+      'mistral-small-3.2-24b-instruct': {  ctx:128000  },
+      'mistral-small-4': {  ctx:256000  },
+      'mistral-small-4-0': {  ctx:256000  },
+      'mistral-small-latest': {  ctx:256000  },
+      'mixtral-8x7b': {  ctx:32768  },
+      'mixtral-8x7b-instruct': {  ctx:32768  },
+      'mixtral-8x22b': {  ctx:65536  },
+      'mixtral-8x22b-instruct': {  ctx:65536  },
+      'open-mistral-nemo': {  ctx:128000  },
+      'open-mistral-nemo-2407': {  ctx:128000  },
+      'open-mixtral-8x7b': {  ctx:32768  },
+      'open-mixtral-8x22b': {  ctx:65536  },
+      'pixtral-12b': {  ctx:128000  },
+      'pixtral-12b-2409': {  ctx:128000  },
+      'pixtral-large': {  ctx:128000  },
+      'pixtral-large-2411': {  ctx:128000  },
+      'pixtral-large-latest': {  ctx:128000  },
+      'voxtral-small': {  ctx:32768  },
+      'voxtral-small-2507': {  ctx:32768  },
+      'voxtral-small-latest': {  ctx:32768  },
       'hunyuan-2.0-instruct': {  ctx:128000, eff:['medium']  },
       'hunyuan-2.0-instruct-ioa': {  ctx:128000, eff:['medium']  },
       'hunyuan-2.0-thinking': {  ctx:128000, eff:['high']  },
@@ -386,6 +557,36 @@ window.__ModuleLoader__.load({
       return out.length ? out : null
     }
 
+    function stripDecorators(s) {
+      return String(s || '')
+        .toLowerCase()
+        .replace(/\s*[（(].*$/, '')
+        .replace(/\s*·.*$/, '')
+        .trim()
+    }
+
+    function compactKey(s) {
+      return stripDecorators(s)
+        .split('/')
+        .pop()
+        .replace(/-(fp8|fp16|bf16|int8|awq|gptq)$/i, '')
+        .replace(/[\s_-]+/g, '')
+        .trim()
+    }
+
+    const COMPACT_INDEX = new WeakMap()
+    function compactIndex(table) {
+      let idx = COMPACT_INDEX.get(table)
+      if (idx) return idx
+      idx = Object.create(null)
+      for (const [k, v] of Object.entries(table)) {
+        const ck = compactKey(k)
+        if (ck && idx[ck] === undefined) idx[ck] = v
+      }
+      COMPACT_INDEX.set(table, idx)
+      return idx
+    }
+
     function staticEntryFor(id, name, providerId) {
       if (!id && !name) return null
       const table = tableFor(providerId)
@@ -395,24 +596,27 @@ window.__ModuleLoader__.load({
       }
       // Normalize common display suffixes like " (Trae)" / " · 大上下文 (Trae)"
       for (const c of candidates) {
-        const norm = c.replace(/\s*[（(].*$/, '').replace(/\s*·.*$/, '').trim()
+        const norm = stripDecorators(c)
         if (table[norm]) return table[norm]
+      }
+      // "Grok 4.6" (display name) -> "grok-4.6" (catalog id).
+      for (const c of candidates) {
+        const dashed = stripDecorators(c).replace(/\s+/g, '-')
+        if (table[dashed]) return table[dashed]
       }
       // Normalize vendor prefixes and quantization suffixes, e.g.
       // "Qwen/Qwen3.8-Flash-Next-FP8" -> "qwen3.8-flash-next".
       for (const c of candidates) {
         let n = c.split('/').pop().replace(/-(fp8|fp16|bf16|int8|awq|gptq)$/i, '').trim()
-        n = n.replace(/\s*[（(].*$/, '').replace(/\s*·.*$/, '').trim()
+        n = stripDecorators(n)
         if (table[n]) return table[n]
       }
-      // Display names may differ from ids only by spaces: "hy4 flash" -> "hy4flash".
+      // Display names may differ from ids only by spaces/hyphens:
+      // "Grok 4.6" / "grok-4.6" / "grok4.6" all compact to the same key.
+      const idx = compactIndex(table)
       for (const c of candidates) {
-        const compact = c
-          .replace(/\s*[（(].*$/, '')
-          .replace(/\s*·.*$/, '')
-          .replace(/[\s_-]+/g, '')
-          .trim()
-        if (table[compact]) return table[compact]
+        const compact = compactKey(c)
+        if (compact && idx[compact]) return idx[compact]
       }
       return null
     }

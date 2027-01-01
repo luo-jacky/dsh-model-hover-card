@@ -1,6 +1,6 @@
 {
   "name": "dsh-model-hover-card",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "type": "module",
   "description": "Shows each model's actual reasoning-effort and context-window tiers in the model selector hover card, with click-to-switch tiers.",
   "license": "MIT",
@@ -30,7 +30,7 @@
     "LICENSE"
   ],
   "engines": {
-    "dsh": ">=0.3.0-rc.3 <0.4.0-0"
+    "dsh": ">=0.3.0-rc.3 <0.5.0-0"
   },
   "repository": {
     "type": "git",
